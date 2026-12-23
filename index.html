@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>4km 최저가 주유·충전 | 태준선생</title>
+<meta name="description" content="내 위치 반경 4km 이내 최저가 휘발유·경유 주유소와 실시간 전기차 충전소를 한눈에 확인하세요.">
+<meta property="og:title" content="4km 최저가 주유·충전 | 태준선생">
+<meta property="og:description" content="스마트폰 GPS 기준 반경 4km 휘발유·경유 최저가 + 실시간 전기차 충전소 검색">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --ink: #141c24;
+    --muted: #5f6c7b;
+    --line: #e2e7ee;
+    --navy: #142235;
+    --accent: #0c7c59;
+    --accent-bg: #e7f6f0;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f151d;
+      --surface: #18212c;
+      --ink: #eef2f6;
+      --muted: #9aa7b8;
+      --line: #283546;
+      --navy: #2a476b;
+      --accent: #34d399;
+      --accent-bg: #112d24;
+      --warn: #fbbf24;
+      --warn-bg: #35270b;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 16px 14px calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .head, .links-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .head h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .head p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .gps-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+  .gps-btn {
+    flex: 1 1 180px; min-height: 46px; border: 0; border-radius: 10px;
+    background: var(--navy); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; padding: 0 14px;
+  }
+  .radius-pill {
+    min-height: 46px; padding: 0 14px; border-radius: 10px; background: var(--bg);
+    border: 1px solid var(--line); display: flex; align-items: center; font-size: 13px; font-weight: 700;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px;
+  }
+  .tab {
+    min-height: 44px; border: 0; border-radius: 9px; background: transparent;
+    color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .tab.active { background: var(--navy); color: #fff; }
+  .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 2px; }
+  .count { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .sort-wrap { display: flex; gap: 6px; }
+  .sort-btn {
+    min-height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sort-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+  .list { display: flex; flex-direction: column; gap: 9px; }
+  .item {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 15px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .rank {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px;
+    border-radius: 6px; background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 800; margin-right: 6px; padding: 0 5px;
+  }
+  .rank.best { background: var(--accent-bg); color: var(--accent); }
+  .name { font-size: 15px; font-weight: 800; word-break: keep-all; }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .price { text-align: right; white-space: nowrap; }
+  .price strong { font-size: 19px; font-weight: 800; color: var(--accent); }
+  .price span { display: block; font-size: 11.5px; color: var(--muted); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-link {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 11px;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    font-size: 12px; font-weight: 700; text-decoration: none;
+  }
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 8px;
+    border-radius: 6px; background: var(--accent-bg); color: var(--accent);
+  }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .empty {
+    background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+    padding: 26px 16px; text-align: center; font-size: 14px; color: var(--muted);
+  }
+  .links-card h2 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+  .link-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 560px) { .link-row { grid-template-columns: repeat(4, 1fr); } }
+  .ext-btn {
+    display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none;
+    font-size: 13px; font-weight: 700; text-align: center; padding: 0 8px;
+  }
+  .ext-btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .foot { font-size: 11.5px; color: var(--muted); text-align: center; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>4km 최저가 주유·충전</h1>
+    <p id="locLabel">서울 이문동 기준 · GPS 버튼을 누르면 현재 위치로 바뀝니다</p>
+    <div class="gps-row">
+      <button id="gpsBtn" class="gps-btn" type="button">내 위치(GPS)로 실시간 검색</button>
+      <div class="radius-pill">반경 4km</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="gas" type="button">휘발유</button>
+    <button class="tab" data-tab="diesel" type="button">경유</button>
+    <button class="tab" data-tab="ev" type="button">전기차 충전</button>
+  </div>
+
+  <div class="controls">
+    <div id="countText" class="count">준비 중...</div>
+    <div id="sortWrap" class="sort-wrap">
+      <button class="sort-btn active" data-sort="1" type="button">가격순</button>
+      <button class="sort-btn" data-sort="2" type="button">거리순</button>
+    </div>
+  </div>
+
+  <div id="list" class="list"></div>
+
+  <div class="links-card">
+    <h2>함께 보면 좋은 곳</h2>
+    <div class="link-row">
+      <a class="ext-btn primary" href="https://pkh70837083.github.io/naming/" target="_blank" rel="noopener">태준선생 성명학</a>
+      <a class="ext-btn" href="https://pkh70837083.github.io/fortune/" target="_blank" rel="noopener">2027 신년운세</a>
+      <a class="ext-btn" href="https://www.youtube.com/@taejun7499" target="_blank" rel="noopener">태준선생 유튜브</a>
+      <a class="ext-btn" href="https://kmong.com/@태준선생" target="_blank" rel="noopener">크몽 전자책</a>
+    </div>
+  </div>
+
+  <p class="foot">주유 정보: 한국석유공사 오피넷 · 전기차 정보: 한국환경공단 (실시간 공개 API)</p>
+</div>
+
+<script>
+// Cloudflare Worker 배포 후 이 주소를 실제 worker.dev URL로 교체합니다.
+const API_BASE = "https://fuel-ev-4km.pkh70837083.workers.dev";
+
+let curLat = 37.5960;
+let curLng = 127.0616;
+let curTab = "gas";
+let curSort = "1";
+
+const locLabel = document.getElementById("locLabel");
+const countText = document.getElementById("countText");
+const listEl = document.getElementById("list");
+const sortWrap = document.getElementById("sortWrap");
+const gpsBtn = document.getElementById("gpsBtn");
+
+function fmtDist(m) {
+  if (!m && m !== 0) return "";
+  return m >= 1000 ? (m / 1000).toFixed(2) + "km" : Math.round(m) + "m";
+}
+function mapLinks(name, lat, lng) {
+  const q = encodeURIComponent(name);
+  const kakao = lat && lng
+    ? `https://map.kakao.com/link/to/${q},${lat},${lng}`
+    : `https://map.kakao.com/link/search/${q}`;
+  const naver = `https://map.naver.com/p/search/${q}`;
+  return `<div class="actions">
+    <a class="nav-link" href="${kakao}" target="_blank" rel="noopener">카카오맵 길찾기</a>
+    <a class="nav-link" href="${naver}" target="_blank" rel="noopener">네이버지도</a>
+  </div>`;
+}
+
+async function runSearch() {
+  if (API_BASE.includes("YOUR_WORKER_SUBDOMAIN")) {
+    countText.textContent = "서버 연결 대기";
+    listEl.innerHTML = `<div class="empty">Cloudflare 무료 서버 URL 연결 후 실시간 조회가 활성화됩니다.</div>`;
+    return;
+  }
+  countText.textContent = "실시간 조회 중...";
+  sortWrap.style.visibility = curTab === "ev" ? "hidden" : "visible";
+  listEl.innerHTML = `<div class="empty">반경 4km 실시간 정보를 불러오고 있어요...</div>`;
+  try {
+    const qs = new URLSearchParams({ lat: curLat, lng: curLng, radius: 4000, tab: curTab, sort: curSort });
+    const res = await fetch(`${API_BASE}/api/search?${qs.toString()}`);
+    const data = await res.json();
+    if (!res.ok || data.error) {
+      countText.textContent = "조회 오류";
+      listEl.innerHTML = `<div class="empty">${data.error || "일시적으로 불러오지 못했어요."}</div>`;
+      return;
+    }
+    const items = data.items || [];
+    if (!items.length) {
+      countText.textContent = "검색 결과 0곳";
+      listEl.innerHTML = `<div class="empty">반경 4km 이내에 검색된 곳이 없습니다.</div>`;
+      return;
+    }
+    if (curTab === "ev") {
+      countText.textContent = `반경 4km 충전소 ${data.count}곳 (상위 ${items.length}곳)`;
+      listEl.innerHTML = items.map((st, idx) => {
+        const badge = st.available > 0
+          ? `<span class="badge">충전대기 ${st.available}/${st.total}</span>`
+          : `<span class="badge warn">대기없음 (${st.busy}/${st.total} 충전중)</span>`;
+        const park = st.parking_free === "Y" ? " · 주차 무료" : (st.parking_free === "N" ? " · 주차 유료" : "");
+        return `<div class="item">
+          <div class="item-top">
+            <div>
+              <div class="name"><span class="rank ${idx === 0 ? "best" : ""}">${idx + 1}</span>${st.name}</div>
+              <div class="meta">${fmtDist(st.distance_m)} · ${st.operator || "운영기관"}${park}</div>
+              <div class="meta">${st.addr || ""}</div>
+            </div>
+            <div style="text-align:right;white-space:nowrap;">${badge}</div>
+          </div>
+          ${mapLinks(st.name, st.lat, st.lng)}
+        </div>`;
+      }).join("");
+    } else {
+      const label = curTab === "diesel" ? "경유" : "휘발유";
+      countText.textContent = `반경 4km ${label} ${data.count}곳 · ${curSort === "1" ? "최저가순" : "가까운순"}`;
+      listEl.innerHTML = items.map((o, idx) => `
+        <div class="item">
+          <div class="item-top">
+            <div>
+              <div class="name"><span class="rank ${idx === 0 ? "best" : ""}">${idx + 1}</span>${o.name}</div>
+              <div class="meta">${o.brand} · ${fmtDist(o.distance_m)}</div>
+            </div>
+            <div class="price">
+              <strong>${o.price.toLocaleString()}원</strong>
+              <span>${label} / L</span>
+            </div>
+          </div>
+          ${mapLinks(o.name, o.lat, o.lng)}
+        </div>
+      `).join("");
+    }
+  } catch (e) {
+    countText.textContent = "연결 오류";
+    listEl.innerHTML = `<div class="empty">네트워크 연결을 확인하고 다시 눌러 주세요.</div>`;
+  }
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    curTab = btn.dataset.tab;
+    runSearch();
+  });
+});
+document.querySelectorAll(".sort-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    curSort = btn.dataset.sort;
+    runSearch();
+  });
+});
+gpsBtn.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    locLabel.textContent = "이 기기에서는 위치 정보를 지원하지 않습니다.";
+    return;
+  }
+  locLabel.textContent = "현재 위치 확인 중...";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      curLat = pos.coords.latitude;
+      curLng = pos.coords.longitude;
+      locLabel.textContent = `현재 GPS 위치 (${curLat.toFixed(4)}, ${curLng.toFixed(4)}) 기준 실시간 검색`;
+      runSearch();
+    },
+    () => {
+      locLabel.textContent = "위치 권한을 허용해 주세요. 기본(이문동) 기준으로 표시합니다.";
+      runSearch();
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+runSearch();
+</script>
+</body>
+</html>
