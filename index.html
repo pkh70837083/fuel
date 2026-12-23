@@ -252,25 +252,31 @@ function mapLinks(name, lat, lng) {
   const dlat = hasCoord ? Number(lat).toFixed(6) : "";
   const dlng = hasCoord ? Number(lng).toFixed(6) : "";
   const hasStart = curLat != null && curLng != null && !Number.isNaN(Number(curLat)) && !Number.isNaN(Number(curLng));
-  const spParam = hasStart ? `sp=${Number(curLat).toFixed(6)},${Number(curLng).toFixed(6)}&` : "";
-  const appName = encodeURIComponent(location.origin && location.origin !== "null" ? location.origin + "/fuel/" : "https://pkh70837083.github.io/fuel/");
+  const slat = hasStart ? Number(curLat).toFixed(6) : "";
+  const slng = hasStart ? Number(curLng).toFixed(6) : "";
+  const spParam = hasStart ? `sp=${slat},${slng}&` : "";
+  const spNaver = hasStart ? `slat=${slat}&slng=${slng}&sname=${encodeURIComponent("현위치")}&` : "";
+  const appName = "pkh70837083.github.io";
 
   const kakaoWeb = hasCoord
     ? `https://map.kakao.com/link/to/${q},${dlat},${dlng}`
     : `https://map.kakao.com/link/search/${q}`;
+  const naverRouteWeb = hasCoord
+    ? `https://m.map.naver.com/route.nhn?menu=route&${hasStart ? `sname=${encodeURIComponent("현위치")}&sx=${slng}&sy=${slat}&` : ""}ename=${q}&ex=${dlng}&ey=${dlat}&pathType=0&showMap=true`
+    : `https://m.map.naver.com/search?query=${q}`;
   const naverWeb = isMobileUA()
-    ? `https://m.map.naver.com/search?query=${q}`
-    : `https://map.naver.com/p/search/${q}`;
+    ? naverRouteWeb
+    : (hasCoord ? `https://map.naver.com/p/directions/-/${dlng},${dlat},${q},,,/-/car` : `https://map.naver.com/p/search/${q}`);
 
   let kakao = kakaoWeb;
   let naver = naverWeb;
 
   if (hasCoord && isAndroidUA()) {
     kakao = `intent://route?${spParam}ep=${dlat},${dlng}&by=car#Intent;scheme=kakaomap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=net.daum.android.map;S.browser_fallback_url=${encodeURIComponent(kakaoWeb)};end`;
-    naver = `intent://navigation?dlat=${dlat}&dlng=${dlng}&dname=${q}&appname=${appName}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(naverWeb)};end`;
+    naver = `intent://route/car?${spNaver}dlat=${dlat}&dlng=${dlng}&dname=${q}&appname=${appName}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${encodeURIComponent(naverRouteWeb)};end`;
   } else if (hasCoord && isIOSUA()) {
     kakao = `kakaomap://route?${spParam}ep=${dlat},${dlng}&by=car`;
-    naver = `nmap://navigation?dlat=${dlat}&dlng=${dlng}&dname=${q}&appname=${appName}`;
+    naver = `nmap://route/car?${spNaver}dlat=${dlat}&dlng=${dlng}&dname=${q}&appname=${appName}`;
   }
 
   const tgt = isMobileUA() ? "" : ' target="_blank" rel="noopener"';
