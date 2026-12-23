@@ -229,15 +229,29 @@ function fmtDist(m) {
   if (!m && m !== 0) return "";
   return m >= 1000 ? (m / 1000).toFixed(2) + "km" : Math.round(m) + "m";
 }
+function cleanPlaceName(name) {
+  return String(name || "")
+    .replace(/[,/]/g, " ")
+    .replace(/㈜|\(주\)|주식회사/g, "")
+    .replace(/\s+/g, " ")
+    .trim() || String(name || "");
+}
+function isMobileUA() {
+  return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+}
 function mapLinks(name, lat, lng) {
-  const q = encodeURIComponent(name);
+  const clean = cleanPlaceName(name);
+  const q = encodeURIComponent(clean);
   const kakao = lat && lng
     ? `https://map.kakao.com/link/to/${q},${lat},${lng}`
     : `https://map.kakao.com/link/search/${q}`;
-  const naver = `https://map.naver.com/p/search/${q}`;
+  const naver = isMobileUA()
+    ? `https://m.map.naver.com/search?query=${q}`
+    : `https://map.naver.com/p/search/${q}`;
+  const tgt = isMobileUA() ? "" : ' target="_blank" rel="noopener"';
   return `<div class="actions">
-    <a class="nav-link" href="${kakao}" target="_blank" rel="noopener">카카오맵 길찾기</a>
-    <a class="nav-link" href="${naver}" target="_blank" rel="noopener">네이버지도</a>
+    <a class="nav-link" href="${kakao}"${tgt}>카카오맵 길찾기</a>
+    <a class="nav-link" href="${naver}"${tgt}>네이버지도</a>
   </div>`;
 }
 
